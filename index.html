@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="color-scheme" content="light dark">
+<title>사진 모자이크 · 링크 클리너</title>
+<style>
+  :root{
+    --bg:#f3f4f7;
+    --card:#ffffff;
+    --ink:#15181f;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --tabbg:rgba(255,255,255,.72);
+    --accent:#4f46e5;
+    --accent-ink:#ffffff;
+    --accent-soft:#eef0ff;
+    --good:#0b7a4b;
+    --good-soft:#e6f6ee;
+    --warn:#9a5b06;
+    --warn-soft:#fdf3e2;
+    --danger:#b4161b;
+    --danger-soft:#fdecec;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.04);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1015;
+      --card:#181b22;
+      --ink:#eef0f4;
+      --muted:#9aa3b2;
+      --line:#272b34;
+      --tabbg:rgba(24,27,34,.78);
+      --accent:#8b87ff;
+      --accent-ink:#12131a;
+      --accent-soft:#242440;
+      --good:#5ed39b;
+      --good-soft:#122a20;
+      --warn:#f0bd6a;
+      --warn-soft:#2a2214;
+      --danger:#ff8b8b;
+      --danger-soft:#2c1618;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,"Segoe UI",Roboto,sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(40px + env(safe-area-inset-bottom));
+  }
+  .app{max-width:680px;margin:0 auto;padding:0 14px}
+  header.top{padding:22px 4px 12px}
+  h1{margin:0 0 6px;font-size:20px;letter-spacing:-.02em}
+  .sub{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+
+  .tabs{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;
+    background:var(--tabbg);padding:5px;border-radius:14px;
+    position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:30;
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border:1px solid var(--line);
+  }
+  .tab{
+    appearance:none;-webkit-appearance:none;border:0;background:transparent;
+    padding:11px 8px;border-radius:10px;font:inherit;font-weight:650;font-size:15px;
+    color:var(--muted);cursor:pointer;min-height:46px;transition:background .15s,color .15s;
+  }
+  .tab.is-active{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+  .tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-top:14px;box-shadow:var(--shadow);scroll-margin-top:76px;
+  }
+  .card.tight{padding:14px}
+  .label{font-size:13px;font-weight:650;color:var(--muted);margin:0 0 8px;letter-spacing:.01em}
+  .hint{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+  .hint strong{color:var(--ink);font-weight:650}
+
+  .btn{
+    appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);font:inherit;font-weight:650;font-size:15px;
+    padding:0 16px;min-height:48px;border-radius:12px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    transition:transform .06s,background .15s,opacity .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.big{width:100%;min-height:56px;font-size:16.5px}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.45;cursor:default;transform:none}
+  .btn[hidden]{display:none}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .row > .btn{flex:1 1 0;min-width:120px}
+  .row > .linkbtn{flex:1 1 0;min-width:120px}
+  .linkbtn{
+    display:inline-flex;align-items:center;justify-content:center;min-height:48px;
+    padding:0 14px;border-radius:12px;font-size:15px;font-weight:650;
+    color:var(--accent);text-decoration:none;border:1px solid var(--line);background:var(--card);
+  }
+  .linkbtn.disabled{opacity:.4;pointer-events:none}
+
+  /* photo tab */
+  .pick{border:1.5px dashed var(--line);border-radius:var(--radius);background:var(--card);padding:22px 16px;text-align:center;margin-top:14px}
+  .pick .big{max-width:320px;margin:0 auto}
+  .pick .hint{margin-top:12px}
+
+  .metaHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .fname{font-size:14px;font-weight:650;word-break:break-all;line-height:1.35}
+  .fsize{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .status{
+    margin-top:12px;padding:11px 12px;border-radius:12px;font-size:13.5px;font-weight:600;line-height:1.45;
+    display:flex;gap:8px;align-items:flex-start;
+  }
+  .status.danger{background:var(--danger-soft);color:var(--danger)}
+  .status.warn{background:var(--warn-soft);color:var(--warn)}
+  .status.good{background:var(--good-soft);color:var(--good)}
+  .status.neutral{background:var(--accent-soft);color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{
+    font-size:12px;padding:4px 9px;border-radius:999px;background:var(--bg);
+    border:1px solid var(--line);color:var(--muted);white-space:nowrap;max-width:100%;
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  .chip b{color:var(--ink);font-weight:650}
+  .chip em{font-style:normal;color:var(--muted);opacity:.85;margin-left:5px;font-size:11px}
+
+  .canvasWrap{
+    position:relative;margin-top:14px;background:#0b0d12;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    min-height:120px;touch-action:none;scroll-margin-top:76px;
+  }
+  #canvas{
+    display:block;max-width:100%;max-height:58vh;width:auto;height:auto;
+    cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+  }
+  .canvasHint{
+    position:absolute;left:50%;bottom:12px;transform:translateX(-50%);
+    background:rgba(12,14,20,.78);color:#fff;font-size:12.5px;font-weight:600;
+    padding:8px 13px;border-radius:999px;pointer-events:none;white-space:nowrap;
+    transition:opacity .25s;backdrop-filter:blur(4px);
+  }
+  .canvasHint.hide{opacity:0}
+  #brushCursor{
+    position:absolute;border:2px solid rgba(255,255,255,.95);border-radius:50%;
+    box-shadow:0 0 0 1.5px rgba(0,0,0,.35);pointer-events:none;display:none;
+    transform:translate(-50%,-50%);left:0;top:0;
+  }
+
+  .seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);padding:4px;border-radius:12px}
+  .seg button{
+    appearance:none;-webkit-appearance:none;flex:1 1 0;border:0;background:transparent;
+    font:inherit;font-size:14px;font-weight:650;color:var(--muted);cursor:pointer;
+    min-height:42px;border-radius:9px;padding:0 6px;transition:background .15s,color .15s;
+  }
+  .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.12)}
+  .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .ctrl + .ctrl{margin-top:14px}
+
+  .previewImgWrap{margin-top:10px;border-radius:12px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+  #resultImg{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;margin:0 auto}
+  .iosHint{
+    margin-top:10px;font-size:13px;line-height:1.5;background:var(--accent-soft);color:var(--accent);
+    padding:11px 12px;border-radius:12px;font-weight:600;
+  }
+
+  /* url tab */
+  .urlIn{
+    width:100%;min-height:96px;resize:vertical;padding:13px 14px;border-radius:12px;
+    border:1px solid var(--line);background:var(--bg);color:var(--ink);
+    font:inherit;font-size:15px;line-height:1.45;word-break:break-all;
+  }
+  .urlIn:focus{outline:2px solid var(--accent);outline-offset:1px;background:var(--card)}
+  .outBox{
+    display:block;width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.45;
+    word-break:break-all;min-height:52px;
+  }
+  .outBox.empty{color:var(--muted);font-weight:500}
+  .outMeta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+  .notice{
+    margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;font-weight:600;
+  }
+  .notice.warn{background:var(--warn-soft);color:var(--warn)}
+  .notice.bad{background:var(--danger-soft);color:var(--danger)}
+  .notice.info{background:var(--accent-soft);color:var(--accent)}
+  .notice[hidden]{display:none}
+
+  details.card > summary{
+    cursor:pointer;font-size:14px;font-weight:650;list-style:none;
+    display:flex;align-items:center;justify-content:space-between;min-height:28px;
+  }
+  details.card > summary::-webkit-details-marker{display:none}
+  details.card > summary::after{content:"▾";color:var(--muted);font-size:13px}
+  details.card[open] > summary::after{content:"▴"}
+  .rules{margin:12px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.55;color:var(--muted)}
+  .rules li{padding:7px 0;border-top:1px solid var(--line)}
+  .rules li:first-child{border-top:0}
+  .rules b{color:var(--ink);font-weight:650;display:block;font-size:13px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:var(--bg);padding:1px 5px;border-radius:5px;border:1px solid var(--line);word-break:break-all}
+
+  #toast{
+    position:fixed;left:50%;bottom:clamp(18px,4vh,40px);transform:translate(-50%,14px);
+    background:#12141b;color:#fff;font-size:14px;font-weight:600;line-height:1.4;
+    padding:12px 18px;border-radius:999px;max-width:min(92vw,460px);text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;
+    box-shadow:0 8px 24px rgba(0,0,0,.28);
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>프라이버시 도구</h1>
+    <p class="sub">사진 속 위치정보를 지우고, 링크의 추적 꼬리표를 잘라냅니다.<br>모든 처리는 이 브라우저 안에서만 이뤄지며, 파일은 어디에도 전송되지 않습니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="도구 선택">
+    <button class="tab is-active" id="tabPhoto" role="tab" aria-selected="true" aria-controls="panelPhoto" data-tab="photo" type="button">🖼️ 사진 모자이크</button>
+    <button class="tab" id="tabUrl" role="tab" aria-selected="false" aria-controls="panelUrl" data-tab="url" type="button" tabindex="-1">🔗 링크 클리너</button>
+  </nav>
+
+  <!-- ================= 사진 탭 ================= -->
+  <section id="panelPhoto" role="tabpanel" aria-labelledby="tabPhoto">
+    <div class="pick" id="pickCard">
+      <input type="file" id="fileInput" accept="image/*" hidden>
+      <button class="btn primary big" id="pickBtn" type="button">📷 사진 불러오기</button>
+      <p class="hint">사진을 고르면 <strong>위치정보(GPS)</strong>가 들어 있는지 바로 확인하고, 손가락으로 문질러 가린 뒤 <strong>메타데이터 없이</strong> 저장합니다.</p>
+      <p class="hint" style="margin-top:6px">아이폰 HEIC 사진은 JPG로 변환한 뒤 선택해 주세요.</p>
+    </div>
+
+    <div class="card tight" id="howto">
+      <p class="label">이렇게 쓰세요</p>
+      <ul class="rules" style="margin-top:4px">
+        <li><b>1. 사진 선택</b>위치정보·기기 정보가 있는지 자동으로 검사합니다.</li>
+        <li><b>2. 문질러 가리기</b>브러시로 얼굴·주소·번호를 칠하면 모자이크가 됩니다.</li>
+        <li><b>3. 저장</b>새 이미지로 저장되고 EXIF·GPS가 모두 사라집니다.</li>
+      </ul>
+    </div>
+
+    <div id="editor" hidden>
+      <div class="card tight">
+        <div class="metaHead">
+          <div style="min-width:0">
+            <div class="fname" id="fileName">-</div>
+            <div class="fsize" id="fileInfo">-</div>
+          </div>
+          <button class="btn" id="changeBtn" type="button" style="min-height:40px;padding:0 12px;font-size:13.5px;flex:0 0 auto">다른 사진</button>
+        </div>
+        <div class="status" id="metaStatus" aria-live="polite"><span id="metaStatusText">확인 중…</span></div>
+        <div class="chips" id="metaChips"></div>
+        <p class="hint" style="margin-top:10px">사진은 업로드되지 않고, 저장할 때 새 이미지를 만들어 EXIF·GPS·기기 정보를 남기지 않습니다.</p>
+      </div>
+
+      <div class="canvasWrap" id="canvasWrap">
+        <canvas id="canvas"></canvas>
+        <div class="canvasHint" id="canvasHint">손가락으로 문질러 가릴 부분을 칠하세요</div>
+        <div id="brushCursor"></div>
+      </div>
+
+      <div class="card tight">
+        <div class="ctrl">
+          <p class="label">브러시 크기</p>
+          <div class="seg" role="group" aria-label="브러시 크기" id="segBrush">
+            <button type="button" data-val="small" aria-pressed="false">작게</button>
+            <button type="button" data-val="medium" aria-pressed="true">보통</button>
+            <button type="button" data-val="large" aria-pressed="false">크게</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <p class="label">모자이크 강도</p>
+          <div class="seg" role="group" aria-label="모자이크 강도" id="segStrength">
+            <button type="button" data-val="weak" aria-pressed="false">약하게</button>
+            <button type="button" data-val="normal" aria-pressed="true">보통</button>
+            <button type="button" data-val="strong" aria-pressed="false">강하게</button>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn" id="undoBtn" type="button" disabled>↩︎ 되돌리기</button>
+          <button class="btn" id="resetMaskBtn" type="button" disabled>🧽 모자이크 초기화</button>
+        </div>
+      </div>
+
+      <div class="card tight">
+        <p class="label">저장 형식</p>
+        <div class="seg" role="group" aria-label="저장 형식" id="segFormat">
+          <button type="button" data-val="jpeg" aria-pressed="true">JPG · 용량 작게</button>
+          <button type="button" data-val="png" aria-pressed="false">PNG · 원본 화질</button>
+        </div>
+        <div class="row">
+          <button class="btn primary block" id="saveBtn" type="button">💾 모자이크 저장하기</button>
+        </div>
+        <p class="hint" id="saveHint">저장할 때 사진을 새로 그리기 때문에 EXIF·GPS·기기 정보가 <strong>모두 사라진 새 파일</strong>이 만들어집니다. (긴 변 최대 2000px)</p>
+      </div>
+
+      <div class="card tight" id="resultCard" hidden>
+        <div class="metaHead">
+          <p class="label" style="margin:0">결과 이미지</p>
+          <span class="fsize" id="resultInfo"></span>
+        </div>
+        <div class="previewImgWrap">
+          <img id="resultImg" alt="모자이크 처리된 결과 이미지">
+        </div>
+        <div class="row">
+          <a class="linkbtn" id="downloadLink" href="#" download>⬇︎ 파일로 저장</a>
+        </div>
+        <div class="iosHint" id="iosHint">📱 아이폰에서는 위 이미지를 <strong>길게 눌러</strong> “사진에 저장”을 선택하면 앨범에 저장됩니다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 링크 탭 ================= -->
+  <section id="panelUrl" role="tabpanel" aria-labelledby="tabUrl" hidden>
+    <div class="card">
+      <label class="label" for="urlIn">추적 꼬리표가 붙은 링크</label>
+      <textarea class="urlIn" id="urlIn" rows="3" inputmode="url" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="https://www.instagram.com/p/…/?igsh=…&utm_source=ig_web_copy_link"></textarea>
+      <div class="row">
+        <button class="btn" id="pasteBtn" type="button">📋 붙여넣기</button>
+        <button class="btn" id="clearUrlBtn" type="button">초기화</button>
+      </div>
+      <p class="notice info" id="urlMsg" hidden></p>
+    </div>
+
+    <div class="card">
+      <p class="label">깔끔한 링크</p>
+      <div class="outBox empty" id="urlOut" role="status" aria-live="polite">링크를 입력하면 바로 정리됩니다</div>
+      <div class="outMeta">
+        <span id="urlStats"></span>
+        <span id="urlHost"></span>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="copyBtn" type="button" disabled>깔끔한 링크 복사</button>
+        <a class="linkbtn disabled" id="openLink" href="#" target="_blank" rel="noopener noreferrer">새 탭에서 열기 ↗</a>
+      </div>
+      <p class="notice warn" id="shortNotice" hidden>⚠️ 단축 링크는 브라우저에서 연 뒤 최종 주소를 넣어야 제거됩니다.</p>
+    </div>
+
+    <div class="card" id="removedCard" hidden>
+      <p class="label">제거된 꼬리표 <span id="removedCount" style="font-weight:600"></span></p>
+      <div class="chips" id="removedTags"></div>
+    </div>
+
+    <details class="card">
+      <summary>어떤 꼬리표를 지우나요?</summary>
+      <ul class="rules">
+        <li><b>공통</b><code>utm_*</code> <code>fbclid</code> <code>gclid</code> <code>dclid</code> <code>msclkid</code> <code>yclid</code> <code>mc_*</code> <code>ref</code> <code>ref_*</code> <code>s</code> <code>si</code> <code>feature</code> <code>share_id</code> <code>source</code></li>
+        <li><b>인스타그램 · 스레드</b><code>igsh</code> <code>igshid</code> <code>xmt</code> <code>slof</code> + <code>utm_*</code></li>
+        <li><b>쿠팡</b>상품 식별 값(<code>itemId</code> <code>vendorItemId</code> <code>pageKey</code> <code>productId</code>)만 남기고 <code>src</code> <code>spec</code> <code>addtag</code> <code>ctag</code> <code>lptag</code> <code>subid</code> <code>itime</code> <code>rank</code> <code>q</code> <code>searchId</code> <code>traceid</code> <code>mcid</code> 등 제거 (검색 결과 링크는 검색어 <code>q</code> 유지)</li>
+        <li><b>네이버 · 스마트스토어</b><code>NaPm</code> <code>n_media</code> <code>n_query</code> <code>n_rank</code> <code>n_ad_group</code> <code>n_ad</code> <code>n_keyword_id</code> <code>n_campaign_type</code> <code>n_mall_pid</code> <code>nt</code> 등</li>
+      </ul>
+      <p class="hint">주소의 호스트·경로·해시(#)는 그대로 두고 쿼리 값만 정리합니다.</p>
+    </details>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ==LOGIC-START== */
+/* ---------- 링크 정리 규칙 (순수 로직) ---------- */
+const COMMON_TRACKING = {
+  fbclid: "광고 클릭 ID", gclid: "광고 클릭 ID", gclid_source: "광고 클릭 ID",
+  dclid: "광고 클릭 ID", msclkid: "광고 클릭 ID", yclid: "광고 클릭 ID",
+  twclid: "광고 클릭 ID", ttclid: "광고 클릭 ID", li_fat_id: "광고 클릭 ID",
+  mc_cid: "메일 캠페인", mc_eid: "메일 캠페인",
+  _hsenc: "메일 캠페인", _hsmi: "메일 캠페인", mkt_tok: "메일 캠페인",
+  vero_id: "메일 캠페인", oly_anon_id: "메일 캠페인", oly_enc_id: "메일 캠페인",
+  igsh: "인스타 공유", igshid: "인스타 공유", xmt: "스레드 추적", slof: "스레드 추적",
+  ref: "유입 경로", share_id: "공유 추적", si: "공유 추적", feature: "공유 추적",
+  source: "유입 경로", s: "공유 추적", __twitter_impression: "공유 추적"
+};
+const COMMON_PREFIX = ["utm_", "ref_", "mc_", "mtm_", "hsa_", "pk_", "piwik_", "matomo_"];
+
+const NAVER_TRACKING = {
+  NaPm: "네이버 유입", n_media: "네이버 유입", n_query: "네이버 유입",
+  n_rank: "네이버 유입", n_ad_group: "네이버 유입", n_ad: "네이버 유입",
+  n_keyword_id: "네이버 유입", n_campaign_type: "네이버 유입",
+  n_mall_pid: "네이버 유입", n_shared_place: "네이버 유입",
+  n_ts: "네이버 유입", n_bx: "네이버 유입", nt: "네이버 유입",
+  n_ad_group_id: "네이버 유입", n_keyword: "네이버 유입"
+};
+
+/* 쿠팡: 이 값들만 상품 식별용으로 남긴다 */
+const COUPANG_KEEP = ["itemid", "vendoritemid", "pagekey", "productid"];
+const NAVER_TRACKING_LOWER = {};
+Object.keys(NAVER_TRACKING).forEach(function (k) { NAVER_TRACKING_LOWER[k.toLowerCase()] = NAVER_TRACKING[k]; });
+
+const SHORT_LINK_HOSTS = [
+  "link.coupang.com", "bit.ly", "bitly.com", "t.co", "tinyurl.com", "han.gl",
+  "naver.me", "url.kr", "vvd.bz", "buly.kr", "me2.do", "ow.ly", "is.gd",
+  "buff.ly", "dlvr.it", "amzn.to", "litt.ly", "linktr.ee", "t.ly", "cutt.ly"
+];
+
+function hostMatches(host, domain) {
+  return host === domain || host.endsWith("." + domain);
+}
+function isCoupangHost(host) {
+  return hostMatches(host, "coupang.com");
+}
+function isNaverHost(host) {
+  return hostMatches(host, "naver.com") || hostMatches(host, "naver.me");
+}
+function isMetaSocialHost(host) {
+  return hostMatches(host, "instagram.com") || hostMatches(host, "threads.net") ||
+         hostMatches(host, "threads.com") || hostMatches(host, "facebook.com");
+}
+function isShortLinkHost(host) {
+  return SHORT_LINK_HOSTS.some(function (d) { return hostMatches(host, d); });
+}
+
+function safeDecode(v) {
+  try { return decodeURIComponent(String(v).replace(/\+/g, " ")); }
+  catch (e) { return String(v); }
+}
+
+/* 키 + 호스트로 "지울지" 판단. 지우면 이유 문자열, 남기면 null.
+   ctx.hasProductId: 쿠팡 상품 링크 여부 — 상품 id가 없으면 q는 검색어이므로 남긴다. */
+function removalReason(key, host, ctx) {
+  const lower = key.toLowerCase();
+  if (COMMON_TRACKING[lower]) return COMMON_TRACKING[lower];
+  for (let i = 0; i < COMMON_PREFIX.length; i++) {
+    if (lower.startsWith(COMMON_PREFIX[i])) {
+      return COMMON_PREFIX[i] === "utm_" ? "UTM 캠페인" : "공통 추적";
+    }
+  }
+  if (isCoupangHost(host)) {
+    if (COUPANG_KEEP.indexOf(lower) !== -1) return null;
+    if (lower === "q" && ctx && ctx.hasProductId === false) return null;
+    return "쿠팡 추적";
+  }
+  if (isNaverHost(host)) {
+    const why = NAVER_TRACKING[key] || NAVER_TRACKING_LOWER[lower];
+    if (why) return why;
+  }
+  if (isMetaSocialHost(host)) {
+    if (lower === "igsh" || lower === "igshid") return "인스타 공유";
+    if (lower === "xmt" || lower === "slof") return "스레드 추적";
+  }
+  return null;
+}
+
+/* 원문 인코딩을 그대로 살리기 위해 쿼리 문자열을 직접 잘라 쓴다 */
+function cleanUrl(raw) {
+  const input = String(raw == null ? "" : raw).trim();
+  if (!input) return { ok: false, reason: "empty" };
+
+  let s = input;
+  const hasScheme = /^[a-zA-Z][a-zA-Z0-9+.\-]*:\/\//.test(s);
+  if (!hasScheme) {
+    if (/^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(s) && !/^https?:/i.test(s)) {
+      return { ok: false, reason: "scheme" };
+    }
+    s = "https://" + s;
+  }
+
+  const m = s.match(/^([a-zA-Z][a-zA-Z0-9+.\-]*):\/\/([^\/?#]*)([^?#]*)(\?[^#]*)?(#[\s\S]*)?$/);
+  if (!m) return { ok: false, reason: "invalid" };
+
+  const scheme = m[1].toLowerCase();
+  const authority = m[2];
+  const path = m[3] || "";
+  const query = (m[4] || "").slice(1);
+  const hash = m[5] || "";
+
+  if (scheme !== "http" && scheme !== "https") return { ok: false, reason: "scheme" };
+  if (!authority) return { ok: false, reason: "invalid" };
+
+  const hostPart = authority.split("@").pop().split(":")[0].toLowerCase().replace(/\.$/, "");
+  if (!hostPart || hostPart.indexOf(".") === -1) return { ok: false, reason: "invalid" };
+
+  const removed = [];
+  const kept = [];
+  let total = 0;
+
+  if (query) {
+    const segs = query.split("&");
+    const dec = segs.map(function (seg) {
+      const eq = seg.indexOf("=");
+      return { seg: seg, key: safeDecode(eq === -1 ? seg : seg.slice(0, eq)), rawVal: eq === -1 ? "" : seg.slice(eq + 1) };
+    });
+    const ctx = { hasProductId: false };
+    if (isCoupangHost(hostPart)) {
+      ctx.hasProductId = dec.some(function (d) {
+        return COUPANG_KEEP.indexOf(d.key.toLowerCase()) !== -1 && d.rawVal !== "";
+      });
+    }
+    for (let i = 0; i < dec.length; i++) {
+      const d = dec[i];
+      if (!d.seg) continue;
+      total++;
+      const why = removalReason(d.key, hostPart, ctx);
+      if (why) removed.push({ key: d.key, value: safeDecode(d.rawVal), why: why });
+      else kept.push(d.seg);
+    }
+  }
+
+  const out = scheme + "://" + authority + path +
+    (kept.length ? "?" + kept.join("&") : "") + hash;
+
+  return {
+    ok: true,
+    url: out,
+    host: hostPart,
+    path: path,
+    removed: removed,
+    totalParams: total,
+    keptParams: kept.length,
+    changed: out !== input.trim().replace(/^https?:\/\//i, scheme + "://"),
+    shortLink: isShortLinkHost(hostPart),
+    lengthBefore: input.length,
+    lengthAfter: out.length
+  };
+}
+
+/* ---------- JPEG/PNG 메타데이터 스캐너 (순수 로직) ---------- */
+function scanImageMetadata(bytes) {
+  const res = {
+    kind: "unknown", exif: false, gps: false, xmp: false, pngText: false,
+    make: "", model: "", software: "", dateTaken: "", gpsTags: 0
+  };
+  const len = bytes && bytes.length ? bytes.length : 0;
+  if (len < 12) return res;
+
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const b0 = dv.getUint8(0), b1 = dv.getUint8(1);
+
+  if (b0 === 0xff && b1 === 0xd8) {
+    res.kind = "jpeg";
+    scanJpeg(dv, len, res);
+    return res;
+  }
+  if (b0 === 0x89 && b1 === 0x50 && dv.getUint8(2) === 0x4e && dv.getUint8(3) === 0x47) {
+    res.kind = "png";
+    scanPng(dv, len, res);
+    return res;
+  }
+  if (b0 === 0x47 && b1 === 0x49 && dv.getUint8(2) === 0x46) { res.kind = "gif"; return res; }
+  if (b0 === 0x52 && b1 === 0x49 && dv.getUint8(2) === 0x46 && dv.getUint8(3) === 0x46) {
+    res.kind = "webp";
+    // WEBP EXIF는 RIFF 청크 안에 들어있다
+    try {
+      let off = 12;
+      while (off + 8 <= len) {
+        const fourcc = String.fromCharCode(dv.getUint8(off), dv.getUint8(off + 1), dv.getUint8(off + 2), dv.getUint8(off + 3));
+        const size = dv.getUint32(off + 4, true);
+        if (fourcc === "EXIF") { res.exif = true; parseTiff(dv, off + 8, Math.min(len, off + 8 + size), res); }
+        if (fourcc === "XMP ") res.xmp = true;
+        off += 8 + size + (size % 2);
+      }
+    } catch (e) { /* 손상된 파일은 무시 */ }
+    return res;
+  }
+  return res;
+}
+
+function scanJpeg(dv, len, res) {
+  let off = 2;
+  let guard = 0;
+  while (off + 4 <= len && guard++ < 4096) {
+    if (dv.getUint8(off) !== 0xff) { off++; continue; }
+    const marker = dv.getUint8(off + 1);
+    if (marker === 0xff) { off++; continue; }
+    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { off += 2; continue; }
+    if (marker === 0xda || marker === 0xd9) break; /* SOS 이후는 픽셀 데이터 */
+    const segLen = dv.getUint16(off + 2);
+    if (segLen < 2) break;
+    const dataStart = off + 4;
+    const dataEnd = off + 2 + segLen;
+    if (dataStart + 4 <= len) {
+      const sig = String.fromCharCode(
+        dv.getUint8(dataStart), dv.getUint8(dataStart + 1),
+        dv.getUint8(dataStart + 2), dv.getUint8(dataStart + 3));
+      if (marker === 0xe1 && sig === "Exif") {
+        res.exif = true;
+        parseTiff(dv, dataStart + 6, Math.min(dataEnd, len), res);
+      } else if (marker === 0xe1 && sig === "http") {
+        res.xmp = true; /* XMP 패킷 */
+      }
+    }
+    off = dataEnd;
+  }
+}
+
+function scanPng(dv, len, res) {
+  let off = 8;
+  let guard = 0;
+  while (off + 8 <= len && guard++ < 4096) {
+    const size = dv.getUint32(off);
+    const type = String.fromCharCode(dv.getUint8(off + 4), dv.getUint8(off + 5), dv.getUint8(off + 6), dv.getUint8(off + 7));
+    if (type === "eXIf") { res.exif = true; parseTiff(dv, off + 8, Math.min(len, off + 8 + size), res); }
+    if (type === "tEXt" || type === "iTXt" || type === "zTXt") res.pngText = true;
+    if (type === "IEND") break;
+    off += 12 + size;
+  }
+}
+
+/* TIFF(EXIF) 구조를 따라가며 GPS·기기 정보 태그를 찾는다 */
+function parseTiff(dv, start, end, res) {
+  try {
+    if (start + 8 > end) return;
+    const order = dv.getUint16(start);
+    const little = order === 0x4949;
+    if (!little && order !== 0x4d4d) return;
+    const u16 = function (o) { return dv.getUint16(o, little); };
+    const u32 = function (o) { return dv.getUint32(o, little); };
+    if (u16(start + 2) !== 0x002a) return;
+    const ifd0 = start + u32(start + 4);
+
+    const ascii = function (entry, type, count) {
+      if (type !== 2 || count <= 0) return "";
+      const total = count;
+      const base = total <= 4 ? entry + 8 : start + u32(entry + 8);
+      if (base < 0 || base >= end) return "";
+      let out = "";
+      for (let i = 0; i < total && base + i < end; i++) {
+        const c = dv.getUint8(base + i);
+        if (c === 0) break;
+        out += String.fromCharCode(c);
+      }
+      return out.trim();
+    };
+
+    const readIfd = function (offset, depth) {
+      if (offset <= 0 || offset + 2 > end) return;
+      const count = u16(offset);
+      if (count === 0 || count > 512) return;
+      for (let i = 0; i < count; i++) {
+        const e = offset + 2 + i * 12;
+        if (e + 12 > end) break;
+        const tag = u16(e);
+        const type = u16(e + 2);
+        const cnt = u32(e + 4);
+        if (tag === 0x8825) { /* GPS IFD */
+          const gpsOff = start + u32(e + 8);
+          if (gpsOff + 2 <= end) {
+            res.gps = true;
+            const gc = u16(gpsOff);
+            res.gpsTags = (gc > 0 && gc < 512) ? gc : 1;
+          }
+        } else if (tag === 0x8769 && depth < 2) { /* Exif SubIFD */
+          readIfd(start + u32(e + 8), depth + 1);
+        } else if (tag === 0x010f) { res.make = ascii(e, type, cnt) || res.make; }
+        else if (tag === 0x0110) { res.model = ascii(e, type, cnt) || res.model; }
+        else if (tag === 0x0131) { res.software = ascii(e, type, cnt) || res.software; }
+        else if (tag === 0x9003) { res.dateTaken = ascii(e, type, cnt) || res.dateTaken; }
+      }
+    };
+
+    readIfd(ifd0, 0);
+  } catch (e) { /* 손상된 EXIF는 조용히 무시 */ }
+}
+/* ==LOGIC-END== */
+
+/* ================= UI ================= */
+(function () {
+  const $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- 공통 ---------- */
+  let toastTimer = null;
+  function toast(msg, ms) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, ms || 2200);
+  }
+
+  function fmtBytes(n) {
+    if (!n && n !== 0) return "-";
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(0) + " KB";
+    return (n / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  /* ---------- 탭 전환 ---------- */
+  const tabs = [$("tabPhoto"), $("tabUrl")];
+  const panels = { photo: $("panelPhoto"), url: $("panelUrl") };
+  function selectTab(name) {
+    tabs.forEach(function (t) {
+      const on = t.dataset.tab === name;
+      t.classList.toggle("is-active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+    });
+    Object.keys(panels).forEach(function (k) { panels[k].hidden = k !== name; });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { selectTab(t.dataset.tab); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        const next = tabs[(i + 1) % tabs.length];
+        next.focus();
+        selectTab(next.dataset.tab);
+      }
+    });
+  });
+
+  /* =========================================================
+     사진 탭
+     ========================================================= */
+  const MAX_SIDE = 2000;
+  const BRUSH_PCT = { small: 0.055, medium: 0.09, large: 0.15 };
+  const BLOCK_PCT = { weak: 0.014, normal: 0.028, strong: 0.05 };
+
+  const pickCard = $("pickCard");
+  const fileInput = $("fileInput");
+  const editor = $("editor");
+  const canvas = $("canvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: false });
+  const canvasHint = $("canvasHint");
+  const brushCursor = $("brushCursor");
+
+  const baseCanvas = document.createElement("canvas");
+  const baseCtx = baseCanvas.getContext("2d");
+  const pixelCache = new Map();
+
+  const st = {
+    loaded: false,
+    W: 0, H: 0,
+    strokes: [],
+    active: null,
+    brush: "medium",
+    strength: "normal",
+    format: "jpeg",
+    fileName: "photo",
+    fileSize: 0,
+    resultUrl: null,
+    resultType: "image/jpeg"
+  };
+
+  function currentRadius() {
+    return Math.max(14, Math.round(st.W * BRUSH_PCT[st.brush]));
+  }
+
+  function pixelCanvasFor(strength) {
+    if (pixelCache.has(strength)) return pixelCache.get(strength);
+    const block = Math.max(4, Math.round(st.W * BLOCK_PCT[strength]));
+    const sw = Math.max(1, Math.round(st.W / block));
+    const sh = Math.max(1, Math.round(st.H / block));
+    const small = document.createElement("canvas");
+    small.width = sw; small.height = sh;
+    const sctx = small.getContext("2d");
+    sctx.imageSmoothingEnabled = true;
+    sctx.imageSmoothingQuality = "high";
+    sctx.drawImage(baseCanvas, 0, 0, sw, sh);
+
+    const big = document.createElement("canvas");
+    big.width = st.W; big.height = st.H;
+    const bctx = big.getContext("2d");
+    bctx.imageSmoothingEnabled = false;
+    bctx.drawImage(small, 0, 0, sw, sh, 0, 0, st.W, st.H);
+    pixelCache.set(strength, big);
+    return big;
+  }
+
+  function paintStrokePoints(stroke, points) {
+    if (!points.length) return;
+    const src = pixelCanvasFor(stroke.strength);
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i];
+      ctx.moveTo(p.x + stroke.radius, p.y);
+      ctx.arc(p.x, p.y, stroke.radius, 0, Math.PI * 2);
+    }
+    ctx.clip();
+    ctx.drawImage(src, 0, 0);
+    ctx.restore();
+  }
+
+  function renderAll() {
+    if (!st.loaded) return;
+    ctx.clearRect(0, 0, st.W, st.H);
+    ctx.drawImage(baseCanvas, 0, 0);
+    for (let i = 0; i < st.strokes.length; i++) paintStrokePoints(st.strokes[i], st.strokes[i].points);
+  }
+
+  function syncUndoButtons() {
+    const n = st.strokes.length;
+    $("undoBtn").disabled = n === 0;
+    $("resetMaskBtn").disabled = n === 0;
+  }
+
+  function markDirty() {
+    if (!$("resultCard").hidden) {
+      $("resultCard").hidden = true;
+      st.resultUrl = null;
+    }
+  }
+
+  function canvasPoint(e) {
+    const r = canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (st.W / r.width);
+    const y = (e.clientY - r.top) * (st.H / r.height);
+    return {
+      x: Math.min(st.W, Math.max(0, x)),
+      y: Math.min(st.H, Math.max(0, y))
+    };
+  }
+
+  function addPoint(stroke, p) {
+    const pts = stroke.points;
+    const fresh = [];
+    if (!pts.length) {
+      pts.push(p); fresh.push(p);
+    } else {
+      const last = pts[pts.length - 1];
+      const dx = p.x - last.x, dy = p.y - last.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const step = Math.max(2, stroke.radius * 0.25);
+      const n = Math.max(1, Math.ceil(dist / step));
+      for (let i = 1; i <= n; i++) {
+        const q = { x: last.x + (dx * i) / n, y: last.y + (dy * i) / n };
+        pts.push(q); fresh.push(q);
+      }
+    }
+    paintStrokePoints(stroke, fresh);
+  }
+
+  function onPointerDown(e) {
+    if (!st.loaded) return;
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    if (e.isPrimary === false) return;
+    if (st.active) return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+    canvasHint.classList.add("hide");
+    markDirty();
+    st.active = { radius: currentRadius(), strength: st.strength, points: [] };
+    addPoint(st.active, canvasPoint(e));
+  }
+
+  function onPointerMove(e) {
+    if (e.isPrimary === false) return;
+    if (!st.active) return;
+    e.preventDefault();
+    addPoint(st.active, canvasPoint(e));
+  }
+
+  function onPointerUp(e) {
+    if (!st.active) return;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+    st.strokes.push(st.active);
+    st.active = null;
+    syncUndoButtons();
+  }
+
+  canvas.addEventListener("pointerdown", onPointerDown, { passive: false });
+  canvas.addEventListener("pointermove", onPointerMove, { passive: false });
+  canvas.addEventListener("pointerup", onPointerUp);
+  canvas.addEventListener("pointercancel", onPointerUp);
+  canvas.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") brushCursor.style.display = "none"; });
+  canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  canvas.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse" || !st.loaded) return;
+    const wrapRect = $("canvasWrap").getBoundingClientRect();
+    const d = currentRadius() * 2 * (canvas.getBoundingClientRect().width / st.W);
+    brushCursor.style.width = d + "px";
+    brushCursor.style.height = d + "px";
+    brushCursor.style.left = (e.clientX - wrapRect.left) + "px";
+    brushCursor.style.top = (e.clientY - wrapRect.top) + "px";
+    brushCursor.style.display = "block";
+  });
+
+  /* 세그먼트 버튼 */
+  function bindSeg(id, onChange) {
+    const root = $(id);
+    root.addEventListener("click", function (e) {
+      const btn = e.target.closest("button[data-val]");
+      if (!btn) return;
+      Array.prototype.forEach.call(root.querySelectorAll("button[data-val]"), function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      onChange(btn.dataset.val);
+    });
+  }
+  bindSeg("segBrush", function (v) { st.brush = v; });
+  bindSeg("segStrength", function (v) { st.strength = v; });
+  bindSeg("segFormat", function (v) { st.format = v; markDirty(); });
+
+  $("undoBtn").addEventListener("click", function () {
+    if (!st.strokes.length) return;
+    st.strokes.pop();
+    renderAll();
+    syncUndoButtons();
+    markDirty();
+    toast("한 단계 되돌렸습니다");
+  });
+
+  $("resetMaskBtn").addEventListener("click", function () {
+    if (!st.strokes.length) return;
+    st.strokes = [];
+    renderAll();
+    syncUndoButtons();
+    markDirty();
+    canvasHint.classList.remove("hide");
+    toast("모자이크를 모두 지웠습니다");
+  });
+
+  /* ---------- EXIF 상태 표시 ---------- */
+  function renderMeta(meta, file, w, h) {
+    $("fileName").textContent = file.name || "사진";
+    const typeLabel = { jpeg: "JPEG", png: "PNG", webp: "WEBP", gif: "GIF" }[meta.kind] || "이미지";
+    $("fileInfo").textContent = typeLabel + " · " + w + "×" + h + " · " + fmtBytes(file.size);
+
+    const box = $("metaStatus");
+    const txt = $("metaStatusText");
+    let level = "neutral", msg = "";
+
+    if (meta.gps) {
+      level = "danger";
+      msg = "📍 위치정보(GPS)가 들어 있습니다 — 저장하면 자동으로 삭제됩니다.";
+    } else if (meta.exif || meta.xmp || meta.pngText) {
+      level = "warn";
+      msg = "🏷️ 촬영 기기·촬영 시각 등 메타데이터가 있습니다 — 저장하면 자동으로 삭제됩니다.";
+    } else if (meta.kind === "jpeg" || meta.kind === "png" || meta.kind === "webp") {
+      level = "good";
+      msg = "✅ 메타데이터가 없습니다 (이미 깨끗한 사진)";
+    } else {
+      level = "neutral";
+      msg = "ℹ️ 이 형식은 상세 검사를 건너뜁니다 — 저장하면 메타데이터 없이 새로 만들어집니다.";
+    }
+    box.className = "status " + level;
+    txt.textContent = msg;
+
+    const chips = [];
+    if (meta.exif) chips.push("<span class=\"chip\"><b>EXIF</b></span>");
+    if (meta.gps) chips.push("<span class=\"chip\"><b>GPS</b> 위치" + (meta.gpsTags ? " " + meta.gpsTags + "개 항목" : "") + "</span>");
+    if (meta.xmp) chips.push("<span class=\"chip\"><b>XMP</b></span>");
+    if (meta.pngText) chips.push("<span class=\"chip\"><b>PNG 텍스트</b></span>");
+    const device = [meta.make, meta.model].filter(Boolean).join(" ").trim();
+    if (device) chips.push("<span class=\"chip\"><b>기기</b> " + escapeHtml(device) + "</span>");
+    if (meta.software) chips.push("<span class=\"chip\"><b>소프트웨어</b> " + escapeHtml(meta.software) + "</span>");
+    if (meta.dateTaken) chips.push("<span class=\"chip\"><b>촬영</b> " + escapeHtml(meta.dateTaken) + "</span>");
+    if (!chips.length) chips.push("<span class=\"chip\">메타데이터 없음</span>");
+    $("metaChips").innerHTML = chips.join("");
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* ---------- 사진 불러오기 ---------- */
+  function loadImageElement(url) {
+    return new Promise(function (resolve, reject) {
+      const img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error("decode-failed")); };
+      img.src = url;
+    });
+  }
+
+  async function loadFile(file) {
+    if (!file) return;
+    if (file.type && file.type.indexOf("image/") !== 0) {
+      toast("이미지 파일이 아닙니다");
+      return;
+    }
+    let bytes = null;
+    try {
+      bytes = new Uint8Array(await file.arrayBuffer());
+    } catch (e) { bytes = null; }
+
+    const meta = bytes ? scanImageMetadata(bytes) : { kind: "unknown", exif: false, gps: false, xmp: false, pngText: false, make: "", model: "", software: "", dateTaken: "", gpsTags: 0 };
+
+    const objUrl = URL.createObjectURL(file);
+    let img;
+    try {
+      img = await loadImageElement(objUrl);
+    } catch (err) {
+      URL.revokeObjectURL(objUrl);
+      const isHeic = /\.(heic|heif)$/i.test(file.name) || /heic|heif/i.test(file.type || "");
+      toast(isHeic
+        ? "아이폰 HEIC 사진은 이 브라우저에서 열 수 없습니다. 사진 앱에서 JPG로 변환해 주세요."
+        : "이 사진을 열 수 없습니다. 다른 파일을 선택해 주세요.", 4500);
+      return;
+    }
+
+    const nw = img.naturalWidth || img.width;
+    const nh = img.naturalHeight || img.height;
+    if (!nw || !nh) { URL.revokeObjectURL(objUrl); toast("사진 크기를 읽을 수 없습니다"); return; }
+
+    const scale = Math.min(1, MAX_SIDE / Math.max(nw, nh));
+    const w = Math.max(1, Math.round(nw * scale));
+    const h = Math.max(1, Math.round(nh * scale));
+
+    baseCanvas.width = w; baseCanvas.height = h;
+    baseCtx.clearRect(0, 0, w, h);
+    baseCtx.imageSmoothingEnabled = true;
+    baseCtx.imageSmoothingQuality = "high";
+    baseCtx.drawImage(img, 0, 0, w, h);
+
+    canvas.width = w; canvas.height = h;
+
+    st.loaded = true;
+    st.W = w; st.H = h;
+    st.strokes = [];
+    st.active = null;
+    st.fileName = (file.name || "photo").replace(/\.[^.]+$/, "") || "photo";
+    st.fileSize = file.size;
+    st.resultUrl = null;
+    pixelCache.clear();
+
+    renderAll();
+    syncUndoButtons();
+    renderMeta(meta, file, nw, nh);
+
+    $("resultCard").hidden = true;
+    canvasHint.classList.remove("hide");
+    canvasHint.textContent = "손가락으로 문질러 가릴 부분을 칠하세요";
+    pickCard.hidden = true;
+    $("howto").hidden = true;
+    editor.hidden = false;
+    $("saveBtn").textContent = "💾 모자이크 저장하기";
+
+    URL.revokeObjectURL(objUrl);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $("pickBtn").addEventListener("click", function () { fileInput.click(); });
+  $("changeBtn").addEventListener("click", function () { fileInput.value = ""; fileInput.click(); });
+  fileInput.addEventListener("change", function (e) {
+    const f = e.target.files && e.target.files[0];
+    if (f) loadFile(f);
+  });
+
+  /* 드래그 앤 드롭 (PC) */
+  ["dragover", "drop"].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      if (type === "dragover") { e.preventDefault(); return; }
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f && f.type && f.type.indexOf("image/") === 0) { e.preventDefault(); loadFile(f); }
+    });
+  });
+
+  /* ---------- 결과 만들기 ---------- */
+  function buildResultCanvas() {
+    const out = document.createElement("canvas");
+    out.width = st.W; out.height = st.H;
+    const octx = out.getContext("2d");
+    if (st.format === "jpeg") {
+      octx.fillStyle = "#ffffff";
+      octx.fillRect(0, 0, st.W, st.H);
+    }
+    octx.drawImage(canvas, 0, 0);
+    return out;
+  }
+
+  function triggerDownload(url, name) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { a.remove(); }, 0);
+  }
+
+  /* 아이폰 사파리는 data: URL 다운로드가 동작하지 않거나 현재 탭을 이미지로 바꿔버린다.
+     그래서 iOS에서는 자동 다운로드 대신 길게 눌러 저장하는 미리보기를 앞세운다. */
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  $("saveBtn").addEventListener("click", function () {
+    if (!st.loaded) return;
+    const btn = $("saveBtn");
+    btn.disabled = true;
+    btn.textContent = "만드는 중…";
+
+    setTimeout(function () {
+      try {
+        const out = buildResultCanvas();
+        const isPng = st.format === "png";
+        const mime = isPng ? "image/png" : "image/jpeg";
+        const dataUrl = out.toDataURL(mime, 0.92);
+        const ext = isPng ? "png" : "jpg";
+        const name = st.fileName + "_모자이크." + ext;
+
+        st.resultUrl = dataUrl;
+        st.resultType = mime;
+
+        const img = $("resultImg");
+        img.src = dataUrl;
+        $("downloadLink").href = dataUrl;
+        $("downloadLink").setAttribute("download", name);
+
+        const approx = Math.round((dataUrl.length - dataUrl.indexOf(",") - 1) * 0.75);
+        $("resultInfo").textContent = ext.toUpperCase() + " · " + st.W + "×" + st.H + " · 약 " + fmtBytes(approx);
+
+        $("resultCard").hidden = false;
+        $("saveBtn").textContent = "💾 다시 저장하기";
+        btn.disabled = false;
+
+        if (IS_IOS) {
+          toast("결과 이미지가 준비됐습니다. 이미지를 길게 눌러 ‘사진에 저장’을 선택하세요.", 4200);
+        } else {
+          triggerDownload(dataUrl, name);
+          toast("메타데이터를 모두 지운 이미지를 저장했습니다");
+        }
+        setTimeout(function () { $("resultCard").scrollIntoView({ behavior: "smooth", block: "center" }); }, 120);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "💾 모자이크 저장하기";
+        toast("이미지를 만드는 데 실패했습니다. 더 작은 사진으로 시도해 주세요.", 3500);
+      }
+    }, 30);
+  });
+
+  /* =========================================================
+     링크 탭
+     ========================================================= */
+  const urlIn = $("urlIn");
+  const urlOut = $("urlOut");
+  const copyBtn = $("copyBtn");
+  const openLink = $("openLink");
+  const urlMsg = $("urlMsg");
+  const shortNotice = $("shortNotice");
+  const removedCard = $("removedCard");
+  let lastClean = null;
+
+  function showMsg(text, kind) {
+    if (!text) { urlMsg.hidden = true; urlMsg.textContent = ""; return; }
+    urlMsg.hidden = false;
+    urlMsg.className = "notice " + (kind || "info");
+    urlMsg.textContent = text;
+  }
+
+  function renderClean(raw) {
+    const r = cleanUrl(raw);
+    lastClean = r;
+
+    if (!raw.trim()) {
+      urlOut.textContent = "링크를 입력하면 바로 정리됩니다";
+      urlOut.classList.add("empty");
+      $("urlStats").textContent = "";
+      $("urlHost").textContent = "";
+      copyBtn.disabled = true;
+      openLink.classList.add("disabled");
+      openLink.removeAttribute("href");
+      removedCard.hidden = true;
+      shortNotice.hidden = true;
+      showMsg(null);
+      return;
+    }
+
+    if (!r.ok) {
+      urlOut.textContent = "정리할 수 없는 주소입니다";
+      urlOut.classList.add("empty");
+      copyBtn.disabled = true;
+      openLink.classList.add("disabled");
+      openLink.removeAttribute("href");
+      removedCard.hidden = true;
+      shortNotice.hidden = true;
+      $("urlStats").textContent = "";
+      $("urlHost").textContent = "";
+      if (r.reason === "scheme") showMsg("http:// 또는 https:// 주소만 정리할 수 있습니다.", "bad");
+      else showMsg("주소 형식을 확인해 주세요. 예: https://www.instagram.com/p/…", "bad");
+      return;
+    }
+
+    urlOut.textContent = r.url;
+    urlOut.classList.remove("empty");
+    copyBtn.disabled = false;
+    openLink.href = r.url;
+    openLink.classList.remove("disabled");
+
+    $("urlHost").textContent = r.host;
+    const removedN = r.removed.length;
+    $("urlStats").textContent = removedN
+      ? "꼬리표 " + removedN + "개 제거 · " + r.lengthBefore + "자 → " + r.lengthAfter + "자"
+      : "제거할 꼬리표가 없습니다 · " + r.lengthAfter + "자";
+
+    if (removedN) {
+      removedCard.hidden = false;
+      $("removedCount").textContent = "(" + removedN + "개)";
+      $("removedTags").innerHTML = r.removed.map(function (x) {
+        const val = x.value || "";
+        return "<span class=\"chip\" title=\"" + escapeHtml(val) + "\"><b>" + escapeHtml(x.key) +
+          "</b><em>" + escapeHtml(x.why) + "</em></span>";
+      }).join("");
+    } else {
+      removedCard.hidden = true;
+    }
+
+    shortNotice.hidden = !r.shortLink;
+
+    if (r.shortLink) {
+      showMsg("단축 링크입니다. 추적 정보는 리다이렉트 서버에 숨어 있어 주소만으로는 지울 수 없습니다.", "warn");
+    } else if (!r.changed && r.totalParams === 0) {
+      showMsg("이미 깔끔한 링크입니다.", "info");
+    } else if (!r.changed) {
+      showMsg("지울 꼬리표가 없습니다.", "info");
+    } else {
+      showMsg(null);
+    }
+  }
+
+  let inputTimer = null;
+  urlIn.addEventListener("input", function () {
+    clearTimeout(inputTimer);
+    const v = urlIn.value;
+    inputTimer = setTimeout(function () { renderClean(v); }, 60);
+  });
+  urlIn.addEventListener("paste", function () {
+    setTimeout(function () { renderClean(urlIn.value); }, 0);
+  });
+
+  $("pasteBtn").addEventListener("click", async function () {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error("unsupported");
+      const text = await navigator.clipboard.readText();
+      if (!text || !text.trim()) { toast("클립보드가 비어 있습니다"); return; }
+      urlIn.value = text.trim();
+      renderClean(urlIn.value);
+      toast("클립보드에서 붙여넣었습니다");
+    } catch (e) {
+      urlIn.focus();
+      showMsg("브라우저가 자동 붙여넣기를 막았습니다. 입력창을 길게 눌러 ‘붙여넣기’를 선택해 주세요.", "warn");
+      toast("입력창을 길게 눌러 붙여넣어 주세요", 3200);
+    }
+  });
+
+  $("clearUrlBtn").addEventListener("click", function () {
+    urlIn.value = "";
+    renderClean("");
+    urlIn.focus();
+  });
+
+  copyBtn.addEventListener("click", function () {
+    if (!lastClean || !lastClean.ok) return;
+    const text = lastClean.url;
+    const done = function (ok) {
+      toast(ok ? "깔끔한 링크를 복사했습니다"
+               : "복사하지 못했습니다. 링크를 길게 눌러 직접 복사해 주세요.", ok ? 2000 : 3400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); },
+        function () { done(legacyCopy(text)); });
+      return;
+    }
+    done(legacyCopy(text));
+  });
+
+  function legacyCopy(text) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  /* 시작 시 예시 링크를 넣어 두지 않고 빈 상태로 둔다 */
+  renderClean("");
+})();
+</script>
+</body>
+</html>
