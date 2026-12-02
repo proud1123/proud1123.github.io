@@ -575,7 +575,15 @@
       return;
     }
     if(act === "del"){
-      if(!window.confirm("이 항목을 삭제할까요? 되돌릴 수 없습니다.")) return;
+      if(!btn.getAttribute("data-armed")){          // 두 번 눌러야 삭제 (실수 방지)
+        btn.setAttribute("data-armed", "1");
+        btn.textContent = "정말 삭제?";
+        btn.classList.add("sel");
+        setTimeout(function(){
+          if(btn.isConnected){ btn.removeAttribute("data-armed"); btn.textContent = "삭제"; btn.classList.remove("sel"); }
+        }, 4000);
+        return;
+      }
       var arr = load(LS_CUSTOM, []).filter(function(x){ return x.id !== id; });
       save(LS_CUSTOM, arr);
       state.items = state.items.filter(function(x){ return x.id !== id; });
