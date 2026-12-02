@@ -1019,8 +1019,8 @@
    "announce": null,
    "mission": "팔로우·좋아요·취업준비 응원+채용정보 제안",
    "url": "https://www.instagram.com/p/DgMN9_Sj6O8/",
-   "status": "ongoing",
-   "result": null
+   "status": "completed",
+   "result": "won"
   },
   {
    "id": "ev-069",
@@ -2098,9 +2098,9 @@
    "deadline": "2026-11-29",
    "announce": null,
    "mission": null,
-   "url": null,
-   "status": "ongoing",
-   "result": null
+   "url": "https://www.instagram.com/reel/Df8mugbTen3/",
+   "status": "completed",
+   "result": "lost"
   },
   {
    "id": "ev-141",
