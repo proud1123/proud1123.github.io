@@ -314,8 +314,8 @@
    "announce": "2026-12-02",
    "mission": "팔로우·좋아요·정답 '세척솔' 댓글",
    "url": "https://www.instagram.com/p/DgG3FHZo7UD/",
-   "status": "ongoing",
-   "result": null
+   "status": "completed",
+   "result": "lost"
   },
   {
    "id": "ev-022",
@@ -1409,8 +1409,8 @@
    "announce": "2026-12-02",
    "mission": "팔로우·좋아요·일산 마그나 준공 축하 댓글",
    "url": "https://www.instagram.com/p/Df9OjfvgeRU/",
-   "status": "ongoing",
-   "result": null
+   "status": "completed",
+   "result": "lost"
   },
   {
    "id": "ev-095",
@@ -1619,8 +1619,8 @@
    "announce": "2026-12-02",
    "mission": "낱말퍼즐 3문항(반응형·종축정보·경영지원)",
    "url": "https://chuksaro.nias.go.kr/event20261102dtl.jsp",
-   "status": "ongoing",
-   "result": null
+   "status": "completed",
+   "result": "lost"
   },
   {
    "id": "ev-109",
@@ -1634,8 +1634,8 @@
    "announce": "2026-12-01",
    "mission": "캐릭터 영상 퀴즈 1문항",
    "url": "https://form.naver.com/response/HmeExWyX7g4",
-   "status": "ongoing",
-   "result": null
+   "status": "completed",
+   "result": "lost"
   },
   {
    "id": "ev-110",
@@ -2534,8 +2534,8 @@
    "announce": "2026-11-30",
    "mission": null,
    "url": "https://www.instagram.com/p/Df3fhPYCaWR/",
-   "status": "ongoing",
-   "result": null
+   "status": "completed",
+   "result": "lost"
   }
  ]
 }
