@@ -284,8 +284,8 @@
    "announce": "2026-12-02",
    "mission": "팔로우·좋아요·버킷리스트 댓글",
    "url": "https://www.instagram.com/p/DgHebM1mSlK/",
-   "status": "ongoing",
-   "result": null
+   "status": "completed",
+   "result": "lost"
   },
   {
    "id": "ev-020",
@@ -344,8 +344,8 @@
    "announce": "2026-12-02",
    "mission": "팔로우·좋아요·정답(주소) 댓글",
    "url": "https://www.instagram.com/p/Df3iLHQT5MA/",
-   "status": "ongoing",
-   "result": null
+   "status": "completed",
+   "result": "lost"
   },
   {
    "id": "ev-024",
@@ -464,8 +464,8 @@
    "announce": "2026-12-03",
    "mission": "팔로우·좋아요·3문항 정답+한 줄 소감 댓글",
    "url": "https://www.instagram.com/p/DgGmXjNkmXi/",
-   "status": "ongoing",
-   "result": null
+   "status": "completed",
+   "result": "lost"
   },
   {
    "id": "ev-032",
@@ -479,8 +479,8 @@
    "announce": "2026-12-02",
    "mission": "팔로우·좋아요·'팔로우 완료' 댓글",
    "url": "https://www.instagram.com/p/DgEOub2o2ie/",
-   "status": "ongoing",
-   "result": null
+   "status": "completed",
+   "result": "lost"
   },
   {
    "id": "ev-033",
@@ -1664,8 +1664,8 @@
    "announce": "2026-11-27",
    "mission": "팔로우·좋아요·정답 '3번 6.9배' 댓글",
    "url": "https://www.instagram.com/p/DgExrzEhWEh/",
-   "status": "ongoing",
-   "result": null
+   "status": "completed",
+   "result": "lost"
   },
   {
    "id": "ev-112",
