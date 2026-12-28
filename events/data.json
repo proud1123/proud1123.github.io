@@ -7426,6 +7426,66 @@
    "url": "https://linkareer.com/activity/372506",
    "status": "hold",
    "result": null
+  },
+  {
+   "id": "ct-20261228-01",
+   "host": "2027년 상상인 신춘문예 공모",
+   "handle": "콘테스트코리아 · 상상인",
+   "prize": "각 부문 당선작 200만 원 (시·수필 각 1편)",
+   "platform": "web",
+   "account": "미응모 (추천)",
+   "applied": "스캔 2026-12-28",
+   "deadline": "2027-01-05",
+   "announce": null,
+   "mission": "미등단자·신인(연령 제한 없음) · 시 5편 또는 수필 2편 · 이메일/콘테스트코리아 접수 · 한글(hwp) · 미발표 창작품 · 마감 18:00",
+   "url": "https://www.contestkorea.com/boad/bd_ibboad/egoread.php?Txt_bcode=030110001&bd=6&int_gbn=1&int_tab=4&itm=&pg=1&seq=12795&str_no=202602240031&txt=",
+   "status": "hold",
+   "result": null
+  },
+  {
+   "id": "ct-20261228-02",
+   "host": "VIVID RE:PLAY 2.5 AI 영상 창작 공모전",
+   "handle": "링커리어 · (주)아캐인 · VIVID",
+   "prize": "총상금 800만 원 — 리장르 1등 250만·2등 100만×2·인기작 10만×2 / 밈 미션별 1등 50만·2등 20만×2·인기작 10만×2",
+   "platform": "web",
+   "account": "미응모 (추천)",
+   "applied": "스캔 2026-12-28",
+   "deadline": "2027-01-11",
+   "announce": null,
+   "mission": "만 15세 이상 누구나(개인·팀) · VIVID 가입 후 생성 툴로 제작(외부 AI 보조 가능) · 세로 9:16 · 리장르 60초+/밈 15초+ · 마감 11:00 · 3개 미션 출품 시 2,000크레딧",
+   "url": "https://linkareer.com/activity/372238",
+   "status": "hold",
+   "result": null
+  },
+  {
+   "id": "ct-20261228-03",
+   "host": "제1회 AI 문해력 경진대회",
+   "handle": "IAPQB · 국제AI실무자격검정원",
+   "prize": "대상·최우수·우수 각 상장+자격시험 응시료 면제 · 장려상 상위 10% 상장 · 응시자 전원 참가 확인서",
+   "platform": "web",
+   "account": "미응모 (추천)",
+   "applied": "스캔 2026-12-28",
+   "deadline": "2027-01-31",
+   "announce": null,
+   "mission": "만 18세 이상 누구나 · 온라인 객관식 15문항 20분 · 2027-01-04~01-31 중 1회 응시 · 인터넷·AI 검색 허용 · 발표 2027-02-05",
+   "url": "https://iapqb.org/challenge/",
+   "status": "hold",
+   "result": null
+  },
+  {
+   "id": "ct-20261228-04",
+   "host": "우분투하우스 AI영상 공모전",
+   "handle": "씽굿 · 주식회사 우분투하우스",
+   "prize": "총 200만 원 상당 — 1등 100만 원·2등 50만 원·참가상 추첨 신세계상품권 5만 원권",
+   "platform": "web",
+   "account": "미응모 (추천)",
+   "applied": "스캔 2026-12-28",
+   "deadline": "2027-03-10",
+   "announce": null,
+   "mission": "만 19세 이상 성인 누구나 · 세로 9:16 30초 내외 AI 영상 · 특허증 그림 포함·'AI 연출 장면' 표시·해시태그 필수 · 홈페이지 온라인 접수 · 마감 14:00",
+   "url": "https://www.thinkcontest.com/thinkgood/user/contest/view.do?contest_pk=113846",
+   "status": "hold",
+   "result": null
   }
  ]
 }
